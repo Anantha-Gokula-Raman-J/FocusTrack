@@ -1,6 +1,6 @@
 # Architecture and source map
 
-Read product.md first, then select the relevant feature spec before mapped code.
+Read product.md first, then select the relevant feature spec before mapped code. For method-level entry points and call chains of each layer, use the module specs listed in index.md (one folder per layer below).
 
 | Task | Spec | Primary source | Regression evidence |
 | --- | --- | --- | --- |

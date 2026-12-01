@@ -70,3 +70,7 @@ daymark.json.*
 *.dll
 *.pdb
 *.so
+
+# Harness intermediate outputs
+_workspace/
+_workspace_*/
