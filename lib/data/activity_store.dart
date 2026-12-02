@@ -32,28 +32,134 @@ class FocusTrackStore implements ActivityRepository {
   String get json => const JsonEncoder.withIndent('  ').convert(data);
 
   final _reports = const ReportFormatter();
+  static final _dayPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
   String get directoryPath => directory.path;
   Iterable<String> get activityDays => days.keys;
   List<ActivityEntry> activitiesForDay(String day) => List.unmodifiable(
     entries(day)
         .map((e) => ActivityEntry.fromJson(Map<String, dynamic>.from(e))),
   );
-  List<TodoItem> get tasks => List.unmodifiable(
-    todos.map((e) => TodoItem.fromJson(Map<String, dynamic>.from(e))),
+  List<TodoItem> tasksForDay(String day) => List.unmodifiable(
+    ((data['taskDays'] as Map<String, dynamic>?)?[day] as List<dynamic>? ??
+            const <dynamic>[])
+        .map((e) => TodoItem.fromJson(Map<String, dynamic>.from(e))),
   );
+  Iterable<String> get taskDays =>
+      (data['taskDays'] as Map<String, dynamic>?)?.keys ?? const <String>[];
+  String? get dayStartedOn => data['dayStartedOn'] as String?;
   bool get startupInitialized => data['startupInitialized'] == true;
+  @override
+  ThemeChoice get themeMode => ThemeChoice.parse(data['themeMode']);
   Future<void> markStartupInitialized() =>
       change(() => data['startupInitialized'] = true);
-  Future<void> addTask(String text) {
+
+  Map<String, dynamic> get _taskDays =>
+      data.putIfAbsent('taskDays', () => <String, dynamic>{})
+          as Map<String, dynamic>;
+  List<dynamic> _taskList(String day) {
+    final list = _taskDays[day];
+    if (list == null) throw RangeError('No tasks for $day');
+    return list as List<dynamic>;
+  }
+
+  Future<void> addTask(String text, {DateTime? now}) {
     if (text.trim().isEmpty) throw ArgumentError('Task cannot be empty');
+    final day = dayKey(now ?? DateTime.now());
     return change(
-      () => todos.add(TodoItem(text: text.trim(), done: false).toJson()),
+      () => _taskDays[day] = <dynamic>[
+        ...?_taskDays[day] as List?,
+        TodoItem(text: text.trim(), done: false).toJson(),
+      ],
     );
   }
 
-  Future<void> setTaskDone(int index, bool done) =>
-      change(() => todos[index]['done'] = done);
-  Future<void> removeTask(int index) => change(() => todos.removeAt(index));
+  /// Today's list, after checking that [index] still holds [expectedText].
+  List<dynamic> _checkedList(String day, int index, String? expectedText) {
+    if (expectedText == null) return _taskList(day);
+    final list = _taskDays[day];
+    if (list is! List ||
+        index < 0 ||
+        index >= list.length ||
+        list[index]['text'] != expectedText) {
+      throw const TaskListChanged();
+    }
+    return list;
+  }
+
+  Future<void> setTaskDone(
+    int index,
+    bool done, {
+    DateTime? now,
+    String? expectedText,
+  }) {
+    final day = dayKey(now ?? DateTime.now());
+    return change(
+      () => _checkedList(day, index, expectedText)[index]['done'] = done,
+    );
+  }
+
+  Future<void> removeTask(int index, {DateTime? now, String? expectedText}) {
+    final day = dayKey(now ?? DateTime.now());
+    return change(() {
+      final list = _checkedList(day, index, expectedText)..removeAt(index);
+      if (list.isEmpty) _taskDays.remove(day);
+    });
+  }
+
+  bool needsRollover(DateTime now) {
+    if (todos.isNotEmpty) return true;
+    final today = dayKey(now);
+    final taskDays = data['taskDays'] as Map<String, dynamic>?;
+    if (taskDays == null) return false;
+    return taskDays.entries.any(
+      (day) =>
+          day.key.compareTo(today) < 0 &&
+          (day.value as List).any((task) => task['done'] != true),
+    );
+  }
+
+  Future<void> rollover(DateTime now) => change(() => _rollover(now));
+
+  Future<void> startDay(DateTime now) => change(() {
+    _rollover(now);
+    data['dayStartedOn'] = dayKey(now);
+    data['nextPrompt'] = now.add(interval).toIso8601String();
+  });
+
+  /// Moves legacy global todos (all of them, origin unknown -> carriedFrom
+  /// null) and every unfinished task from days before today into today's
+  /// list, appended after today's existing tasks, oldest day first. Finished
+  /// tasks stay on their day; emptied days are dropped. Idempotent.
+  void _rollover(DateTime now) {
+    final today = dayKey(now);
+    final taskDays = _taskDays;
+    final moved = <dynamic>[
+      for (final todo in todos) Map<String, dynamic>.from(todo as Map),
+    ];
+    final earlier =
+        taskDays.keys.where((day) => day.compareTo(today) < 0).toList()..sort();
+    for (final day in earlier) {
+      final kept = <dynamic>[];
+      for (final task in taskDays[day] as List) {
+        final copy = Map<String, dynamic>.from(task as Map);
+        if (copy['done'] == true) {
+          kept.add(copy);
+        } else {
+          copy['carriedFrom'] ??= day;
+          moved.add(copy);
+        }
+      }
+      if (kept.isEmpty) {
+        taskDays.remove(day);
+      } else {
+        taskDays[day] = kept;
+      }
+    }
+    if (moved.isNotEmpty) {
+      taskDays[today] = <dynamic>[...?taskDays[today] as List?, ...moved];
+    }
+    data['todos'] = <dynamic>[];
+  }
 
   Future<void> load() async {
     await directory.create(recursive: true);
@@ -100,6 +206,37 @@ class FocusTrackStore implements ActivityRepository {
       if (todo['text'] is! String || todo['done'] is! bool)
         throw const FormatException('Invalid task');
     }
+    // Additive v1 keys: absent in files written before day-wise tasks.
+    final taskDays = value['taskDays'];
+    if (taskDays != null) {
+      if (taskDays is! Map<String, dynamic>) {
+        throw const FormatException('Invalid task days');
+      }
+      for (final day in taskDays.entries) {
+        if (!_dayPattern.hasMatch(day.key) || day.value is! List) {
+          throw const FormatException('Invalid task days');
+        }
+        for (final task in day.value as List) {
+          final carriedFrom = task is Map ? task['carriedFrom'] : null;
+          if (task is! Map<String, dynamic> ||
+              task['text'] is! String ||
+              task['done'] is! bool ||
+              (carriedFrom != null &&
+                  (carriedFrom is! String ||
+                      !_dayPattern.hasMatch(carriedFrom)))) {
+            throw const FormatException('Invalid task');
+          }
+        }
+      }
+    }
+    final started = value['dayStartedOn'];
+    if (started != null &&
+        (started is! String || !_dayPattern.hasMatch(started))) {
+      throw const FormatException('Invalid start-of-day marker');
+    }
+    // `themeMode` (additive) is never a load failure: the themeMode getter
+    // reads absent or unknown values as system, and the raw value is kept so
+    // a newer version's choice survives a rewrite by this one.
     return value;
   }
 
@@ -111,7 +248,7 @@ class FocusTrackStore implements ActivityRepository {
         final temporary = File('$path.tmp');
         await temporary.writeAsString(json, flush: true);
         final file = File(path);
-        if (await file.exists()) await file.copy('$path.bak');
+        if (await file.exists()) await _backUp(file);
         await temporary.rename(path);
       } catch (_) {
         data = jsonDecode(previous) as Map<String, dynamic>;
@@ -123,6 +260,20 @@ class FocusTrackStore implements ActivityRepository {
       onError: (Object _, StackTrace __) {},
     );
     return operation;
+  }
+
+  /// Best-effort copy of the current primary to `.bak`. The bytes are
+  /// rewritten rather than `File.copy`d: a copy carries a read-only attribute
+  /// over, and a read-only `.bak` made every later save fail even after the
+  /// primary was writable again. If the backup cannot be written the previous
+  /// `.bak` stays and the save continues; the primary replace decides.
+  Future<void> _backUp(File primary) async {
+    try {
+      final bytes = await primary.readAsBytes();
+      await File('$path.bak').writeAsBytes(bytes, flush: true);
+    } on FileSystemException {
+      // Keep the older backup; never block saving the user's notes on it.
+    }
   }
 
   Future<void> log(String text, {DateTime? at, bool reschedule = false}) {
@@ -149,6 +300,10 @@ class FocusTrackStore implements ActivityRepository {
       data['nextPrompt'] = DateTime.now().add(interval).toIso8601String();
     });
   }
+
+  @override
+  Future<void> setThemeMode(ThemeChoice mode) =>
+      change(() => data['themeMode'] = mode.name);
 
   String dailyJson(String day) => _reports.json(day, activitiesForDay(day));
   String dailyBullets(String day) => _reports.bullets(activitiesForDay(day));

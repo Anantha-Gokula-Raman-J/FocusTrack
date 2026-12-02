@@ -1,12 +1,24 @@
+<p align="center"><img src="docs/images/icon.png" width="96" alt="FocusTrack icon"></p>
+
 # FocusTrack
 
-**Remember your workday, one quick check-in at a time.**
+**Plan your day, remember your work — one quick check-in at a time.**
 
-FocusTrack is a free, open-source Windows desktop app that helps you capture what you worked on throughout the day. It runs quietly in the system tray, prompts you at an interval you choose, and turns your notes into a daily summary you can copy into a stand-up update, work journal, or status report.
+FocusTrack is a free, open-source Windows desktop app for planning your day and capturing what you actually worked on. It opens each morning on today's to-do list, carries unfinished tasks forward, prompts you at an interval you choose, and turns your notes into a daily summary you can copy into a stand-up update, work journal, or status report.
 
 No account. No cloud sync. No activity monitoring. Your notes stay on your computer.
 
-![FocusTrack overview with sample activities and tasks](docs/images/overview.png)
+**[⬇ Download FocusTrack 1.3.0 for Windows (x64 ZIP)](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases/download/v1.3.0/FocusTrack-1.3.0-Windows-x64.zip)** · [SHA-256](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases/download/v1.3.0/FocusTrack-1.3.0-SHA256.txt) · [All releases](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases)
+
+![FocusTrack Today dashboard with sample tasks and notes](docs/images/overview.png)
+
+## See it in action
+
+A 75-second tour of every feature, rendered from the app itself with fictional sample data:
+
+![FocusTrack demo: plan the day, check in, review days, preferences and dark mode](docs/media/focustrack-demo.gif)
+
+[Watch the full-quality MP4](docs/media/focustrack-demo.mp4)
 
 ## Why use it?
 
@@ -23,54 +35,62 @@ This is a manual work journal—not an automatic time tracker, timesheet, or emp
 
 ## A simple daily routine
 
-1. Start FocusTrack. It stays in the tray; select its icon to open the dashboard.
-2. When the bottom-right popup appears, write a short note and choose **Log**.
-3. Review your to-do list in the next popup and check off completed items.
-4. At the end of the day, open **Daily reports**, choose a date, and copy your work.
+1. **Plan the morning.** The first time FocusTrack runs each day—at sign-in, launch, or wake from sleep—it opens on **Today**. Yesterday's unfinished tasks are already there, marked with the day they came from. Add what else you plan to do.
+2. **Check in.** When the bottom-right popup appears, write a short note (or tap a task chip to start from it) and choose **Log**.
+3. **Tick things off.** The checklist that follows lets you complete tasks right away.
+4. **Share your day.** Open **Days**, pick a date on the calendar, and copy your notes with times, as bullets, or as JSON.
 
-**Skip** or close the activity popup to dismiss that check-in without saving an activity. Closing the main window keeps FocusTrack running; use **Quit** in the tray menu to exit.
+**Skip** or close the popup to dismiss a check-in without saving. Closing the main window keeps FocusTrack running in the tray; use **Quit** in the tray menu to exit.
 
 ## Features
 
-- **Customizable reminders:** 10, 30, 45, or 60 minutes, plus custom intervals from 1 to 1440 minutes. Default: one hour.
-- **Compact check-ins:** a text field with Log and Skip, positioned above the taskbar.
-- **To-dos without deadlines:** add tasks and check them off from the dashboard or post-log popup.
-- **Daily reports:** browse by date and search your notes.
-- **Three copy formats:** timestamped summary, plain-text bullet points, or JSON.
-- **Offline storage:** local JSON, a previous-save backup, and recovery handling.
-- **Tray and startup support:** run quietly when you sign in to Windows.
-- **Responsive UI:** layouts tested at narrow widths and increased text size.
+- **Day-wise to-do lists:** each day has its own list. Unfinished tasks move to today automatically (earlier days keep what you finished), tagged "from Tue 1 Dec".
+- **Start of day:** the dashboard—not a check-in—greets you the first time each day so you can plan.
+- **Today at a glance:** progress ring for tasks, countdown ring for the next check-in, notes-per-day sparkline, this week's strip, and a timeline of today's notes with a live "now" marker.
+- **Compact check-ins:** a small popup above the taskbar with task shortcuts, then your checklist.
+- **Customizable reminders:** 10, 30, 45, or 60 minutes, or any interval from 1 to 1440 minutes. Default: one hour.
+- **Days:** a month heatmap, recent days, per-day summary cards, search, and three copy formats (with times, bullets, JSON).
+- **Light, dark, or system theme:** follows Windows live, title bar included.
+- **Offline storage:** one local JSON file, a previous-save backup, and recovery handling.
+- **Tray and startup support:** starts quietly when you sign in to Windows.
+- **Responsive and accessible:** layouts tested from 760px wide and at 125% text, visible keyboard focus, reduced motion respected.
 
 ## Screenshots
 
-These images are rendered from the app's widget tests using **fictional sample data**. They illustrate the UI; native window frames and taskbar placement depend on your Windows setup.
+These images are rendered from the app's widget tests using **fictional sample data**. Native window frames and taskbar placement depend on your Windows setup.
 
 ### A quick check-in, then your checklist
 
-| Capture your current work | Review completed tasks |
+| Capture your current work | Tick off what you finished |
 | --- | --- |
-| ![Activity popup](docs/images/activity-popup.png) | ![Checklist popup](docs/images/checklist-popup.png) |
+| ![Check-in popup](docs/images/activity-popup.png) | ![Checklist popup](docs/images/checklist-popup.png) |
 
-### Your day, ready to share
+### Any day, ready to share
 
-![Daily reports with copy options](docs/images/reports.png)
+![Days: month heatmap, summary cards, timeline and copy options](docs/images/reports.png)
 
-### Choose your rhythm
+### Your rhythm, your look
 
-![Reminder preferences](docs/images/preferences.png)
+![Preferences: check-in interval, appearance, startup, data and popup preview](docs/images/preferences.png)
+
+### Dark mode
+
+| Today | Check-in |
+| --- | --- |
+| ![Today in dark mode](docs/images/overview-dark.png) | ![Check-in popup in dark mode](docs/images/activity-popup-dark.png) |
+
+![Preferences in dark mode](docs/images/preferences-dark.png)
 
 ## Download and run
 
-Visit [Releases](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases) for available Windows x64 portable builds.
-
-1. Download the ZIP.
+1. **[Download the ZIP](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases/download/v1.3.0/FocusTrack-1.3.0-Windows-x64.zip)** (Windows 10/11 x64). Optionally compare its hash with [FocusTrack-1.3.0-SHA256.txt](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases/download/v1.3.0/FocusTrack-1.3.0-SHA256.txt).
 2. Extract **the entire folder** to a location you will keep.
 3. Run **focustrack.exe**.
-4. Find FocusTrack in the tray/hidden icons to open the dashboard.
+4. Find FocusTrack's icon (navy tile, white ring, orange dot) in the tray/hidden icons to open the dashboard.
 
 Flutter and Visual Studio are **not needed to use a packaged release**. Keep all DLLs and the data folder beside the executable. Builds are currently unsigned.
 
-Quit an older instance from its tray menu before launching an update. If you move the extracted folder, launch FocusTrack again so an enabled startup entry can refresh its executable path.
+**Upgrading from 1.2.x:** quit the older instance from its tray menu, then launch the new one. Your notes and settings are kept; your old global to-do list moves into today's list the first time 1.3.0 runs. If you move the extracted folder, launch FocusTrack again so an enabled startup entry can refresh its path.
 
 ## Privacy and your data
 
@@ -82,7 +102,7 @@ Data is stored at:
 %APPDATA%\FocusTrack\focustrack.json
 ~~~
 
-Open the data folder from the app. Notes, tasks, reminder settings, and the next reminder time live in this file. A .bak file holds the previous saved version.
+Open the data folder from **Preferences**. Notes, day-wise tasks, reminder and theme settings, and the next reminder time live in this file. A .bak file holds the previous saved version.
 
 The JSON is **not encrypted**. Anyone with access to your Windows user files may be able to read it. Avoid recording passwords or confidential information you are not allowed to store locally. Back up important data separately.
 
@@ -121,48 +141,57 @@ The executable is created at:
 build\windows\x64\runner\Release\focustrack.exe
 ~~~
 
-Run **Launch FocusTrack.cmd** from the repository after building. The app starts in the tray by design.
+Run **Launch FocusTrack.cmd** from the repository after building. The app starts in the tray by design (the first run each day opens the dashboard).
 
 Dependencies and the build toolchain may need internet during setup. The application itself runs offline.
 
 ## Development checks
 
-Before changing code, read [AGENTS.md](AGENTS.md) and the [specification index](docs/specs/README.md). The [architecture map](docs/specs/architecture.md) maps features to source and tests.
+Before changing code, read [AGENTS.md](AGENTS.md) and the [specification index](docs/specs/index.md). The [architecture map](docs/specs/architecture.md) maps features to source and tests.
 
 ~~~powershell
 .\scripts\context.ps1 -Task reports
-.\scripts\verify.ps1
+.\scripts\verify.ps1          # architecture, naming, format, analysis, unit/widget tests
+.\scripts\verify.ps1 -E2E     # plus end-to-end journeys on the Windows embedder
+.\scripts\verify.ps1 -Build   # plus a Windows Release build
+.\scripts\coverage.ps1        # line coverage report and targets
 ~~~
-
-Verification checks architecture boundaries, naming, formatting, static analysis, and tests. Add **-Build** to build Windows Release.
 
 Scripts find Flutter through PATH or FLUTTER_ROOT, or an explicit **-FlutterSdk** parameter. See [verification notes](docs/specs/verification.md) for the optional JIT analyzer fallback used in restricted environments.
 
-### Regenerate screenshots
+### Regenerate screenshots and the demo video
 
 ~~~powershell
 $env:UI_SCREENSHOTS = '1'
 flutter test test/layout_test.dart --concurrency=1
 Remove-Item Env:UI_SCREENSHOTS
+.\scripts\demo-video.ps1      # renders docs/media/focustrack-demo.mp4 and .gif (needs ffmpeg)
 ~~~
 
-Images go to work/screenshots. Review them before copying selected images to docs/images. Never use personal activity data in public screenshots.
+Screenshots go to work/screenshots. Review them before copying selected images to docs/images. Never use personal activity data in public screenshots or videos.
+
+### Regenerate the app icon
+
+~~~powershell
+.\scripts\make-icon.ps1 -Out windows\runner\resources\app_icon.ico
+~~~
 
 ## Project structure
 
 ~~~text
 lib/
-  main.dart       Entry point
-  app/            Bootstrap, app composition, theme
-  application/    Workflow controller, reminders, commands
-  domain/         Models, repository contract, report formatting
-  data/           JSON persistence and migration
-  platform/       Windows method-channel adapter
-  presentation/   Dashboard, reports, preferences, popups
-windows/runner/   Native tray, window, startup, single-instance support
-test/            Persistence, interaction, layout, failure-path tests
-docs/specs/      Feature contracts, source map, edge cases
-scripts/         Context, verification, analysis, packaging
+  main.dart         Entry point
+  app/              Bootstrap, app composition, light/dark theme
+  application/      Workflow controller, reminders, start of day, commands
+  domain/           Models, repository contract, day statistics, report formatting
+  data/             JSON persistence, carry-over and migration
+  platform/         Windows method-channel adapter
+  presentation/     Today, Days, Preferences, popups and widgets
+windows/runner/     Native tray, window, title bar theme, startup, single instance
+test/               Persistence, interaction, layout, journey, failure-path tests
+integration_test/   End-to-end journeys on the Windows embedder
+docs/specs/         Feature contracts, module specs, source map, edge cases
+scripts/            Context, verification, E2E, coverage, packaging, icon, demo video
 ~~~
 
 ## Package a portable release
@@ -170,7 +199,7 @@ scripts/         Context, verification, analysis, packaging
 Build first. Set FLUTTER_ROOT to your SDK directory and provide the **x64 release CRT directory** from your Visual Studio installation:
 
 ~~~powershell
-.\scripts\package-windows.ps1 -FlutterSdk $env:FLUTTER_ROOT -RuntimeDirectory "C:\path\to\Microsoft.VCxxx.CRT" -OutputDirectory ".\dist\release-build"
+.\scripts\package-windows.ps1 -FlutterSdk $env:FLUTTER_ROOT -RuntimeDirectory "C:\path\to\Microsoft.VCxxx.CRT" -ReleaseDirectory ".\build\windows\x64\runner\Release" -OutputDirectory ".\dist\release-build"
 ~~~
 
 Choose a fresh output directory. The script includes runtime DLLs, Flutter assets, third-party notices, and a SHA-256 manifest, then creates a ZIP. Do not distribute only the EXE. See [Flutter's distribution guide](https://docs.flutter.dev/platform-integration/windows/building) and [third-party notices](packaging/THIRD-PARTY-NOTICES.txt).
@@ -187,7 +216,7 @@ Use sample data in issues and screenshots. Do not upload activity JSON, credenti
 
 - Windows x64 only; no web, mobile, macOS, or Linux app.
 - No cloud sync, accounts, team dashboard, or automatic time accounting.
-- Signing, clean-PC testing, sign-in startup, and multi-monitor/DPI behavior require manual release checks.
+- Signing, clean-PC testing, sign-in startup, wake from sleep, and multi-monitor/DPI behavior require manual release checks.
 - Closing the dashboard does not quit the app; this is intentional.
 
 ## License

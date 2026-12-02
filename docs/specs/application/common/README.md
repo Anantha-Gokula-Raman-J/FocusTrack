@@ -2,7 +2,7 @@
 Source: lib/application/workspace_controller.dart | Language: Dart | Commit: 2cc34a8 | Generated: 2026-12-01
 
 ## Responsibility
-`WorkspaceController` (ChangeNotifier, workspace_controller.dart:11) owns all transient UI state and every user workflow: reminder timer, popup transitions, logging, tasks, interval/startup preferences, clipboard, selected day/page/filter. It reaches storage only through `ActivityRepository` and Windows only through `WindowsDesktop`. It never holds a BuildContext (guarded by scripts/check-architecture.ps1).
+`WorkspaceController` (ChangeNotifier, workspace_controller.dart:13) owns all transient UI state and every user workflow: reminder timer, popup transitions, logging, tasks, interval/startup preferences, clipboard, selected day/page/filter. It reaches storage only through `ActivityRepository` and Windows only through `WindowsDesktop`. It never holds a BuildContext (guarded by scripts/check-architecture.ps1).
 
 ## Shared state (fields, lines 18-47)
 `store` (ActivityRepository), `desktop` (WindowsDesktop, const default), `onMessage`/`beforePrompt` callbacks from the shell; text controllers `note`, `promptNote`, `task`, `customInterval`; `timer`; flags `prompt`, `busy`, `startup`, `reviewingTasks`; `intervalError`, `error`; `selected` (day key), `page` (0 overview, 1 reports, 2 preferences), `filter`, `lastDay`.

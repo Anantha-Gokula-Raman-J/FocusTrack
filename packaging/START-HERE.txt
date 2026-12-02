@@ -1,4 +1,4 @@
-FocusTrack 1.2.2 - Windows x64
+FocusTrack 1.3.0 - Windows x64
 =============================
 
 QUICK START ON ANOTHER PC
@@ -6,7 +6,8 @@ QUICK START ON ANOTHER PC
 2. Extract the ENTIRE ZIP to a permanent folder, such as Documents\FocusTrack.
 3. Double-click focustrack.exe. Do not run it from inside the ZIP.
 4. The app starts quietly. Open the hidden-icons area beside the Windows clock
-   and select the FocusTrack double-check icon to open the dashboard.
+   and select the FocusTrack icon (navy tile, white ring, orange dot) to open
+   the dashboard.
 
 Flutter, Dart and Visual Studio are NOT required. The Flutter runtime and
 Microsoft Visual C++ runtime DLLs are included beside the executable.
@@ -32,7 +33,13 @@ USING FOCUSTRACK
   Done closes the checklist. Skip or X on the activity form saves no activity.
 - The checklist does not delay or reset the next scheduled prompt.
 - Closing/minimizing the dashboard hides it; the app continues in the tray.
-- Daily reports lets you view JSON and copy the day's work as text or JSON.
+- Today: plan the day's to-do list. Unfinished tasks move to the next day
+  automatically, marked with the day they came from.
+- The first time FocusTrack runs each day (sign-in, launch or wake from sleep)
+  it opens the dashboard so you can plan the day, instead of a check-in.
+- Days lets you browse past days and copy a day's work as text or JSON.
+  Earlier days keep their finished tasks; they are read-only.
+- Preferences > Appearance: Light, Dark or System default (follows Windows).
 - Start with Windows is enabled on first launch; change this in Preferences.
 
 YOUR DATA AND BACKUPS
@@ -53,8 +60,9 @@ Windows, quit via the tray, and delete the app folder. Your notes remain in
 
 VALIDATION AND LIMITS
 - Windows x64 release compiled with Flutter 3.47.7 / Visual Studio 2026.
-- 11 automated tests passed; static analysis reported no issues.
-- Rendered dashboard, preferences and both popups were inspected, including
+- 77 unit/widget tests and 13 end-to-end Windows tests passed; static
+  analysis reported no issues.
+- Rendered dashboard, days, preferences and both popups were inspected, incl.
   a 760px-wide window and 125% text scaling.
 - Runtime dependencies are bundled and archive contents/hash checked.
 - Not tested on a separate clean physical PC, ARM PC, or Windows Server.

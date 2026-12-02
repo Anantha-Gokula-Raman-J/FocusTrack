@@ -3,17 +3,28 @@
 - Empty/whitespace activity: reject; preserve current input on save failure.
 - Multiline notes: preserve stored content; indent continuation lines in bullet exports.
 - Empty selected day: no phantom activities; text/bullet copy disabled.
-- Search filter: affects display only, not full-day exports.
+- Search filter: affects display only, not full-day exports. The search text is kept in the controller, so returning to Days shows the box and the filter in agreement (never filtered under an empty box).
 - Midnight: group activities by local date of their timestamp.
 - Invalid interval, fractions, zero, negative or >1440: reject without mutation.
 - Legacy data without interval: load 60 minutes.
+- Legacy global todos, or todos written by an older version: move into today at the first rollover after load; never lost or duplicated.
+- Start-of-day write keeps failing (locked or full disk): the dashboard still opens once that day and shows the error; reminders continue on schedule; the write is retried on later ticks.
+- Task list changes between showing and acting (midnight rollover while a checkbox or delete dialog is pending): the command is refused with a message, never applied to a different task.
+- Several days skipped (weekend/holiday): unfinished tasks from every earlier day move to today, first origin kept.
+- Start of day while a popup is open or a save is busy: postpone to the next tick; the dashboard opens once per day.
+- Date change while the dashboard is visible: Today switches to the new day's list after rollover.
 - Restart/overdue prompt: use persisted deadline; avoid duplicate concurrent prompts.
 - Close vs Quit: close hides, explicit tray Quit terminates.
+- Dashboard minimized without the minimize command (Win+M, minimize-all, other tools): Flutter pauses frames while the window is minimized, so waits for the next frame are bounded (300 ms) and the native call still runs; tray open restores the dashboard, a due check-in still shows the popup (restored from minimized into its bottom-right place without activation), and start of day still opens the dashboard.
 - Repeated launch: single instance; startup launch remains silent.
 - Disk failure: do not claim success or discard saved data; serialize writes.
+- Read-only data file (sync tools, restored copies): saving fails visibly and keeps the input; once the attribute is cleared the next save succeeds. A read-only .bak never blocks saving.
 - Corruption: preserve damaged primary, recover backup when available.
 - Migration: never overwrite an existing FocusTrack primary.
 - Narrow dashboard (760px) / increased text size: wrap controls; no clipping.
+- Theme: invalid stored themeMode -> System default; failed theme write keeps the old theme; System default follows a Windows light/dark switch while running (dashboard, tray or popup), title bar included; an explicit Light/Dark is never overridden by Windows colour changes. System default with the Windows AppsUseLightTheme registry value missing or unreadable = light title bar (so Dark followed by System clears a dark title bar). Errors from Preferences settings (theme, startup, interval) show as a snackbar, once, inside the viewport even in the one-column layout.
 - Popup checklist may be long: scroll content and keep footer usable.
+- Note timed after "now" (clock moved back, imported or fixture data): the "now" marker stays after the last note and shows the later of now and the newest note's time, so times never run backwards into the marker; that note reads "just now".
+- Many open tasks in the popup: "Working on…" chips sit in one horizontally scrollable row, each at most 180px with ellipsis, so 2–3 chips are visible at 460x380 and 125% text.
 - Multi-monitor/DPI/taskbar positioning: native work-area placement; verify manually.
 - Portable release: package complete data/DLLs, never include personal JSON.

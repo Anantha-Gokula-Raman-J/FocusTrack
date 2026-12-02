@@ -14,7 +14,7 @@ foreach ($file in @('msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll')) {
   if (-not (Test-Path -LiteralPath (Join-Path $runtime $file))) { throw "Missing release CRT: $file" }
 }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-$package=Join-Path $OutputDirectory 'FocusTrack-1.2.2-Windows-x64'
+$package=Join-Path $OutputDirectory 'FocusTrack-1.3.0-Windows-x64'
 if (Test-Path -LiteralPath $package) { throw 'Choose a fresh output directory to avoid packaging stale files.' }
 New-Item -ItemType Directory -Path $package | Out-Null
 $package=(Resolve-Path -LiteralPath $package).Path
