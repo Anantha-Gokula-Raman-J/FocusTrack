@@ -16,6 +16,10 @@ class WindowsDesktop {
       await native.invokeMethod<bool>('startupEnabled') ?? false;
   Future<void> setStartup(bool enabled) =>
       native.invokeMethod('startup', enabled);
+
+  /// Title-bar dark mode: "light" | "dark" | "system" (native follows the
+  /// Windows app mode for system and keeps an explicit choice).
+  Future<void> setTheme(String mode) => native.invokeMethod('theme', mode);
   void listen(Future<void> Function(DesktopEvent)? handler) {
     native.setMethodCallHandler(
       handler == null

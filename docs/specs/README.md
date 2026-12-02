@@ -1,5 +1,10 @@
 # Specs-first context index
+Two layers live here:
+- **Contracts** (this folder's flat files): what must stay true — requirements, invariants, verification rules.
+- **Module specs** (`index.md` -> `<module>/common/README.md` -> `<module>/<submodule>.md`): how the code currently implements them — entry points with file:line, ordered data flows, edge cases, History. Read their Entry Points and Data Flows before opening source, then read source only by line range.
+
 Before application code or edits, read in order:
+0. index.md (module map and task -> spec lookup)
 1. product.md
 2. architecture.md (task/source/test map)
 3. edge-cases.md

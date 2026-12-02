@@ -4,3 +4,5 @@ analyzer:
   exclude:
     - build/**
     - windows/**
+    # TEMP for the scripts (flutter_tools listener files while a test runs).
+    - work/**

@@ -55,6 +55,12 @@ class Win32Window {
   // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
+  // Title-bar theme chosen in the app (channel method "theme"). kSystem
+  // follows the Windows app mode; kLight / kDark are kept even when the
+  // Windows colours change.
+  enum class ThemeMode { kSystem, kLight, kDark };
+  void SetThemeMode(ThemeMode mode);
+
  protected:
   // Processes and route salient window messages for mouse handling,
   // size change and DPI. Delegates handling of these to member overloads that
@@ -87,8 +93,11 @@ class Win32Window {
   // Retrieves a class instance pointer for |window|
   static Win32Window* GetThisFromHandle(HWND const window) noexcept;
 
-  // Update the window frame's theme to match the system theme.
-  static void UpdateTheme(HWND const window);
+  // Update the window frame's theme: the app's explicit choice, otherwise
+  // the system theme.
+  void UpdateTheme(HWND const window);
+
+  ThemeMode theme_mode_ = ThemeMode::kSystem;
 
   bool quit_on_close_ = false;
 

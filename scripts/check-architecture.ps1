@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$required=@('AGENTS.md','docs/specs/README.md','docs/specs/architecture.md','docs/specs/edge-cases.md','docs/specs/verification.md','lib/domain/activity_repository.dart','lib/application/workspace_controller.dart')
+$required=@('AGENTS.md','docs/specs/README.md','docs/specs/index.md','docs/specs/architecture.md','docs/specs/edge-cases.md','docs/specs/verification.md','lib/domain/activity_repository.dart','lib/application/workspace_controller.dart')
 foreach($file in $required){
   if(-not(Test-Path -LiteralPath (Join-Path $root $file))){throw "Missing harness file: $file"}
 }

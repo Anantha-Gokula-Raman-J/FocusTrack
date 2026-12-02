@@ -11,6 +11,13 @@ Future<void> bootstrap() async {
   final root = Directory(
     Platform.environment['APPDATA'] ?? Directory.current.path,
   );
+  runApp(await loadApp(root));
+}
+
+/// Migrates legacy data under [root] (normally %APPDATA%), loads
+/// `FocusTrack\focustrack.json` and returns the app. A migration or load
+/// failure becomes the fatal page; nothing on disk is replaced.
+Future<FocusTrackApp> loadApp(Directory root) async {
   final directory = Directory('${root.path}\\FocusTrack');
   final store = FocusTrackStore(directory);
   String? failure;
@@ -20,5 +27,5 @@ Future<void> bootstrap() async {
   } catch (e) {
     failure = 'Unable to load your data. $e';
   }
-  runApp(FocusTrackApp(store: store, failure: failure));
+  return FocusTrackApp(store: store, failure: failure);
 }

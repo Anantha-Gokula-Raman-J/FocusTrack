@@ -35,7 +35,9 @@ void RestoreDashboardHidden(HWND hwnd) {
 }
 void MainWindow(HWND hwnd) {
   if (prompting) RestoreDashboardHidden(hwnd);
-  ShowWindow(hwnd, previous.showCmd == SW_SHOWMAXIMIZED ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
+  const bool maximized = previous.showCmd == SW_SHOWMAXIMIZED ||
+      (previous.showCmd == SW_SHOWMINIMIZED && (previous.flags & WPF_RESTORETOMAXIMIZED));
+  ShowWindow(hwnd, maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
   SetForegroundWindow(hwnd);
 }
 }
@@ -57,11 +59,11 @@ bool FlutterWindow::OnCreate() {
   nid.uID = 1;
   nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
   nid.uCallbackMessage = kTrayMessage;
-  nid.hIcon = LoadIcon(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON));
+  nid.hIcon = static_cast<HICON>(LoadImage(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));  // tray-sized frame, not a scaled 32px one
   wcscpy_s(nid.szTip, L"FocusTrack - your day, remembered");
   Shell_NotifyIcon(NIM_ADD, &nid);
   channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(flutter_controller_->engine()->messenger(), "focustrack/windows", &flutter::StandardMethodCodec::GetInstance());
-  channel->SetMethodCallHandler([hwnd](const auto& call, auto result) {
+  channel->SetMethodCallHandler([this, hwnd](const auto& call, auto result) {
     const auto& method = call.method_name();
     if (method == "prompt") {
       if (!prompting) {
@@ -75,7 +77,18 @@ bool FlutterWindow::OnCreate() {
         SetWindowLongPtr(hwnd, GWL_STYLE, WS_POPUP);
         SetWindowLongPtr(hwnd, GWL_EXSTYLE,
             (GetWindowLongPtr(hwnd, GWL_EXSTYLE) & ~WS_EX_APPWINDOW) | WS_EX_TOOLWINDOW);
-        SetWindowPos(hwnd, HWND_TOPMOST, monitor.rcWork.right-width-16, monitor.rcWork.bottom-height-16, width, height, SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOACTIVATE);
+        const int left = monitor.rcWork.right-width-16, top = monitor.rcWork.bottom-height-16;
+        if (IsIconic(hwnd)) {
+          // Minimized without SC_MINIMIZE (Win+M): restore straight into the
+          // popup rect (screen coordinates for a tool window), unactivated.
+          WINDOWPLACEMENT place = {sizeof(WINDOWPLACEMENT)};
+          GetWindowPlacement(hwnd, &place);
+          place.flags = 0;
+          place.showCmd = SW_SHOWNOACTIVATE;
+          place.rcNormalPosition = {left, top, left+width, top+height};
+          SetWindowPlacement(hwnd, &place);
+        }
+        SetWindowPos(hwnd, HWND_TOPMOST, left, top, width, height, SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOACTIVATE);
       }
     } else if (method == "dismiss") {
       RestoreDashboardHidden(hwnd);
@@ -116,10 +129,15 @@ bool FlutterWindow::OnCreate() {
       std::wstring wide(length, L'\0');
       MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, wide.data(), length);
       ShellExecute(hwnd, L"open", wide.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    } else if (method == "theme") {
+      // Title-bar dark mode: "light" | "dark" | "system"; anything else -> system.
+      const auto* mode = call.arguments() ? std::get_if<std::string>(call.arguments()) : nullptr;
+      SetThemeMode(mode && *mode == "light" ? ThemeMode::kLight : mode && *mode == "dark" ? ThemeMode::kDark : ThemeMode::kSystem);
     } else { result->NotImplemented(); return; }
     result->Success();
   });
-  // Launch silently. Only an explicit tray action opens the dashboard.
+  // Launch hidden. Dart opens the dashboard via "open" on the first run of a
+  // new day (start of day) and on tray actions; otherwise it stays in the tray.
   flutter_controller_->ForceRedraw();
   return true;
 }
