@@ -1,0 +1,11 @@
+# Voice-over for docs/media/focustrack-demo.mp4 (scripts/demo-voiceover.ps1).
+# One line per segment: start seconds | latest end seconds | spoken text.
+# Starts follow the scene times the renderer writes to work/demo/scenes.txt;
+# a line that runs past its end is spoken faster, never cut.
+0.4  | 9.0  | This is FocusTrack. Each morning it opens your dashboard, with yesterday's unfinished tasks carried over, and your day at a glance.
+9.4  | 21.3 | Plan the day: type a task and press Enter, then tick it off when it's done. Log a note any time. It lands on today's timeline, without moving your next check-in.
+21.6 | 30.8 | Every interval, a check-in pops up. Tap a task to start your note, log it, and tick off what is done. Busy? Skip it.
+31.1 | 43.9 | The tray icon brings the dashboard back. Days shows your history as a heatmap. Pick any day, copy it with times, as bullets or as JSON, and search its notes.
+44.2 | 55.7 | In Preferences, choose how often check-ins come, start with Windows, see where your data lives, and preview the popup.
+56.0 | 69.6 | Pick a light or dark look, or follow Windows. Every screen follows along, the check-in popup included.
+69.9 | 73.9 | FocusTrack: offline, private, free.

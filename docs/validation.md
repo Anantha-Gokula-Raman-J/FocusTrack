@@ -98,3 +98,8 @@ Not verified / manual checks remaining (native runner changes in win32_window.cp
 - README screenshots refreshed from work/screenshots (light and dark), app icon added, download links point at the v1.3.0 release assets.
 - Bug found while rendering the demo and fixed: the Days search filter outlived the search box (returning to Days showed a filtered timeline under an empty field). The field is now bound to `WorkspaceController.search`. Test interaction_test.dart "Days search keeps its text and filter after leaving the page", verified failing without the fix and passing with it.
 - Evidence: `scripts/verify.ps1 -Build -E2E` exit 0 — format clean, analyzer "No issues found!", 77 unit/widget tests passed (1 skipped: the demo renderer), 13 end-to-end tests, Release build.
+
+## Demo video voice-over — 2026-12-02
+- New scripts/demo-voiceover.ps1 and docs/media/demo-narration.txt: seven narration lines spoken offline by the Windows voice "Microsoft Zira Desktop" (System.Speech; nothing leaves the PC), each placed at its scene start; lines too long for their window are spoken faster (final rates 0–2), never cut. demo-video.ps1 runs it unless -NoVoice. The GIF stays silent.
+- Evidence: `demo-video.ps1 -SkipRender` exit 0; MP4 3.6 MB with H.264 video 73.93 s and AAC 48 kHz stereo audio 73.92 s; integrated loudness -15.9 LUFS, peak -1.4 dBFS (no clipping); speech onsets measured at 9.5, 21.7, 31.2, 44.3, 56.1 and 70.0 s against cues 9.4, 21.6, 31.1, 44.2, 56.0 and 69.9 s; no line overlaps the next.
+- Not verified: listening quality by a person (pronunciation, pacing).
