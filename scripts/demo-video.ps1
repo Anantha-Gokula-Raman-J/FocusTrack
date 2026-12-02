@@ -1,7 +1,9 @@
 # Renders the README demo video from real widgets (test/demo_video_test.dart,
 # DEMO_FRAMES=1) and encodes docs/media/focustrack-demo.mp4 and .gif with
-# ffmpeg. -SkipRender re-encodes the existing work/demo frames.
-param([string]$FlutterSdk,[switch]$SkipRender,[int]$GifWidth=960,[int]$GifFps=12,[double]$GifLimitMB=12)
+# ffmpeg, then adds the offline voice-over (scripts/demo-voiceover.ps1) to the
+# MP4. -SkipRender re-encodes the existing work/demo frames; -NoVoice keeps
+# the MP4 silent.
+param([string]$FlutterSdk,[switch]$SkipRender,[switch]$NoVoice,[int]$GifWidth=960,[int]$GifFps=12,[double]$GifLimitMB=12)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/flutter-environment.ps1"
 $root=Split-Path $PSScriptRoot -Parent
@@ -29,6 +31,7 @@ try {
     -vf 'fps=30,scale=1280:800:flags=lanczos,format=yuv420p' `
     -c:v libx264 -preset slow -crf 23 -r 30 -movflags +faststart -an $mp4
   if($LASTEXITCODE -ne 0){throw "ffmpeg (mp4) failed with exit code $LASTEXITCODE"}
+  if(-not $NoVoice){ & (Join-Path $PSScriptRoot 'demo-voiceover.ps1') -Video $mp4 }
 
   # (b) GIF: palettegen/paletteuse; shrink fps, then width, until under the limit.
   $attempts=@(@($GifFps,$GifWidth),@(10,$GifWidth),@(10,800),@(8,800),@(8,720))

@@ -18,7 +18,7 @@ A 75-second tour of every feature, rendered from the app itself with fictional s
 
 ![FocusTrack demo: plan the day, check in, review days, preferences and dark mode](docs/media/focustrack-demo.gif)
 
-[Watch the full-quality MP4](docs/media/focustrack-demo.mp4)
+🔊 [Watch the full-quality MP4 with voice-over](docs/media/focustrack-demo.mp4) (the GIF above is silent).
 
 ## Why use it?
 
@@ -165,7 +165,8 @@ Scripts find Flutter through PATH or FLUTTER_ROOT, or an explicit **-FlutterSdk*
 $env:UI_SCREENSHOTS = '1'
 flutter test test/layout_test.dart --concurrency=1
 Remove-Item Env:UI_SCREENSHOTS
-.\scripts\demo-video.ps1      # renders docs/media/focustrack-demo.mp4 and .gif (needs ffmpeg)
+.\scripts\demo-video.ps1      # renders docs/media/focustrack-demo.mp4 (with voice-over) and .gif (needs ffmpeg)
+.\scripts\demo-voiceover.ps1  # re-voices the MP4 after editing docs/media/demo-narration.txt
 ~~~
 
 Screenshots go to work/screenshots. Review them before copying selected images to docs/images. Never use personal activity data in public screenshots or videos.
