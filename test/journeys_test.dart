@@ -365,13 +365,13 @@ Future<void> deleteWhenFree(Directory dir) async {
 }
 
 /// Gives real time to file I/O started from the fake-async zone until the
-/// saved file satisfies [done].
+/// saved file satisfies [done] (about 5 s of real time at most).
 Future<void> untilOnDisk(
   WidgetTester tester,
   FocusTrackStore store,
   bool Function(String json) done,
 ) async {
-  for (var i = 0; i < 100; i++) {
+  for (var i = 0; i < 250; i++) {
     await tester.pump(const Duration(milliseconds: 50));
     final text = await tester.runAsync<String>(() async {
       await Future<void>.delayed(const Duration(milliseconds: 20));

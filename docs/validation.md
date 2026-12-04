@@ -103,3 +103,30 @@ Not verified / manual checks remaining (native runner changes in win32_window.cp
 - New scripts/demo-voiceover.ps1 and docs/media/demo-narration.txt: seven narration lines spoken offline by the Windows voice "Microsoft Zira Desktop" (System.Speech; nothing leaves the PC), each placed at its scene start; lines too long for their window are spoken faster (final rates 0–2), never cut. demo-video.ps1 runs it unless -NoVoice. The GIF stays silent.
 - Evidence: `demo-video.ps1 -SkipRender` exit 0; MP4 3.6 MB with H.264 video 73.93 s and AAC 48 kHz stereo audio 73.92 s; integrated loudness -15.9 LUFS, peak -1.4 dBFS (no clipping); speech onsets measured at 9.5, 21.7, 31.2, 44.3, 56.1 and 70.0 s against cues 9.4, 21.6, 31.1, 44.2, 56.0 and 69.9 s; no line overlaps the next.
 - Not verified: listening quality by a person (pronunciation, pacing).
+
+## Scenario coverage pass — 2026-12-04
+- Goal: raise line coverage through user scenarios (tap, type, Enter, Tab, window sizes, read-only file, launch), not by calling helpers. New file test/scenarios_test.dart.
+- Result: baseline 98.0% (2111/2153 lines, 77 tests passed, 1 skipped) -> 99.9% (2102/2105 lines), 94 tests passed, 1 skipped (demo renderer). Every lib/ file is at 100% except the three lines below.
+- Scenarios added: Enter in the task field adds and saves a task; Days recent-days tile shows that day; checklist shows "Could not save" on a read-only data file and saves after the file is writable again; Tab shows a visible focus outline on buttons and task checkboxes; Days and Preferences fit at 744/760/959/960/1184/1244 x 600 at text scale 1.0 and 1.25 (12 tests); bootstrap launched over a temporary APPDATA.
+- Dead code removed (no behavior or visual change): `segmentedButtonTheme` (no SegmentedButton in lib/), `FocusPalette.copyWith` parameters (now `copyWith() => this`), the `select` wrapper in reports_view.dart, the narrow `< 480` column in day_summary.dart and the narrow `< 400` column in preferences_view.dart (unreachable: at least 484 / 418 px wide at every width the window allows; math in `_workspace/02_implementer_changes.md`).
+- Product bugs found: none. Read-only save shows the error and rolls back; retry saves.
+- Test seam: `bootstrap([Map<String, String>? environment])`; main.dart still calls `bootstrap()`.
+- Remaining uncovered lines, with reasons:
+  - lib/app/app_theme.dart (`FocusPalette copyWith() => this;`, :116 per the implementer, :115 per lcov): required ThemeExtension override; the app never derives a palette. No fake caller added.
+  - lib/app/bootstrap.dart:13 (`environment ?? Platform.environment`): the default only runs from the real process entry and would read the real %APPDATA%.
+  - lib/main.dart:7 (`main()`): process entry point, same reason.
+  - The Directory.current fallback in bootstrap.dart:14 sits on a covered line but is not exercised (it would write into the repo).
+- Evidence (verifier, focustrack.exe stopped first, Flutter at C:\src\flutter\bin):
+  - `scripts/verify.ps1 -E2E -Build`: exit 0. Architecture guard passed; format 43 files, 0 changed; analyzer no issues; 94 tests passed, 1 skipped; 13 end-to-end journeys passed; Release build OK.
+  - `flutter test --coverage --no-pub --concurrency=1`: exit 0 (+94 ~1).
+  - `scripts/coverage.ps1 -Check`: exit 0, total 2102/2105 (99.9%), layer targets met.
+  - Implementer fix round: the same test, coverage and `scripts/verify.ps1` commands exited 0.
+  - Side effects checked: no focustrack-scenario-* or focustrack-appdata-* folders left; the real %APPDATA%\FocusTrack\focustrack.json hash and mtime unchanged.
+- Reviewer: 0 blockers; 2 should-fix (stale line refs, failure-path cleanup) and nits fixed in the fix round; .vscode/ untracked and unrelated.
+- Not verified / manual checks remaining:
+  - Tray startup, close/minimize hide, popup placement, clipboard paste into another app, startup after sign-in, clean Windows PC.
+  - Title-bar colour per mode, live light/dark switch, Win+M restore.
+  - Responsive screenshots not refreshed (UI_SCREENSHOTS unset); the removed narrow branches are covered by overflow tests only, not visual inspection.
+  - Real `main()` / `Platform.environment` path and the Directory.current fallback.
+  - The rebuilt Release exe was built, not launched.
+  - Text sizes above 125% are not tested.

@@ -6,11 +6,12 @@ import '../data/activity_store.dart';
 import '../data/legacy_migration.dart';
 import 'focustrack_app.dart';
 
-Future<void> bootstrap() async {
+/// Starts the app over `%APPDATA%` (the working directory when APPDATA is
+/// absent). Tests pass [environment] so they never touch the real profile.
+Future<void> bootstrap([Map<String, String>? environment]) async {
   WidgetsFlutterBinding.ensureInitialized();
-  final root = Directory(
-    Platform.environment['APPDATA'] ?? Directory.current.path,
-  );
+  final env = environment ?? Platform.environment;
+  final root = Directory(env['APPDATA'] ?? Directory.current.path);
   runApp(await loadApp(root));
 }
 

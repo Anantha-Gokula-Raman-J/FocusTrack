@@ -109,8 +109,6 @@ class ReportsView extends StatelessWidget {
 
   String noteCount(int n) => '$n ${n == 1 ? 'note' : 'notes'}';
 
-  void select(String day) => model.selectDay(day);
-
   Widget dayTile(FocusPalette p, String day) {
     final selected = day == model.selected;
     return Material(
@@ -118,7 +116,7 @@ class ReportsView extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
-        onTap: () => select(day),
+        onTap: () => model.selectDay(day),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
