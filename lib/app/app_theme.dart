@@ -110,34 +110,10 @@ class FocusPalette extends ThemeExtension<FocusPalette> {
   static FocusPalette of(BuildContext context) =>
       Theme.of(context).extension<FocusPalette>() ?? light;
 
+  /// Required by ThemeExtension; the app never derives palettes (use
+  /// [light] or [dark]).
   @override
-  FocusPalette copyWith({
-    Color? ink,
-    Color? paper,
-    Color? surface,
-    Color? rule,
-    Color? muted,
-    Color? marigold,
-    Color? errorRed,
-    Color? onInk,
-    Color? onMarigold,
-    List<Color>? heat,
-    List<BoxShadow>? softShadow,
-    Color? popupShadow,
-  }) => FocusPalette(
-    ink: ink ?? this.ink,
-    paper: paper ?? this.paper,
-    surface: surface ?? this.surface,
-    rule: rule ?? this.rule,
-    muted: muted ?? this.muted,
-    marigold: marigold ?? this.marigold,
-    errorRed: errorRed ?? this.errorRed,
-    onInk: onInk ?? this.onInk,
-    onMarigold: onMarigold ?? this.onMarigold,
-    heat: heat ?? this.heat,
-    softShadow: softShadow ?? this.softShadow,
-    popupShadow: popupShadow ?? this.popupShadow,
-  );
+  FocusPalette copyWith() => this;
 
   @override
   FocusPalette lerp(FocusPalette? other, double t) {
@@ -333,32 +309,6 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
         minimumSize: const Size(44, 44),
         shape: _controlShape,
       ).copyWith(side: _focusSide(null, color: p.ink)),
-    ),
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style:
-          SegmentedButton.styleFrom(
-            backgroundColor: p.surface,
-            foregroundColor: p.ink,
-            selectedBackgroundColor: p.ink,
-            selectedForegroundColor: p.onInk,
-            side: BorderSide(color: p.rule),
-            // Segment height is fontSize + vertical padding: 14 + 30 = 44.
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-            minimumSize: const Size(0, 44),
-            textStyle: _controlText,
-            shape: _controlShape,
-          ).copyWith(
-            side: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.focused)
-                  ? BorderSide(
-                      color: states.contains(WidgetState.selected)
-                          ? p.marigold
-                          : p.ink,
-                      width: 2,
-                    )
-                  : BorderSide(color: p.rule),
-            ),
-          ),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(

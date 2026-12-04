@@ -407,32 +407,20 @@ class PreferencesView extends StatelessWidget {
                 },
         ),
     ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const gap = 12.0;
-        if (constraints.maxWidth < 400) {
-          return Column(
-            children: [
-              for (final (i, card) in cards.indexed) ...[
-                if (i > 0) const SizedBox(height: gap),
-                card,
-              ],
-            ],
-          );
-        }
-        // Equal heights even when a title wraps at larger text sizes.
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, card) in cards.indexed) ...[
-                if (i > 0) const SizedBox(width: gap),
-                Expanded(child: card),
-              ],
-            ],
-          ),
-        );
-      },
+    // Always one row: the shell and two-column breakpoints keep Appearance
+    // at least 418px wide at every width the window allows (ui.md). Equal
+    // heights even when a title wraps at larger text sizes.
+    const gap = 12.0;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, card) in cards.indexed) ...[
+            if (i > 0) const SizedBox(width: gap),
+            Expanded(child: card),
+          ],
+        ],
+      ),
     );
   }
 

@@ -157,6 +157,8 @@ Before changing code, read [AGENTS.md](AGENTS.md) and the [specification index](
 .\scripts\coverage.ps1        # line coverage report and targets
 ~~~
 
+The tests act like a user—typing, clicking, pressing keys, resizing the window, and making the data file read-only—and cover 99.9% of the app's lines (2,102 of 2,105). The three uncovered lines are the process entry point, the real `%APPDATA%` lookup, and a theme override Flutter requires but never calls; see [validation notes](docs/validation.md).
+
 Scripts find Flutter through PATH or FLUTTER_ROOT, or an explicit **-FlutterSdk** parameter. See [verification notes](docs/specs/verification.md) for the optional JIT analyzer fallback used in restricted environments.
 
 ### Regenerate screenshots and the demo video

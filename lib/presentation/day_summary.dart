@@ -44,32 +44,18 @@ class DaySummary extends StatelessWidget {
         progress.total == 0 ? 'No tasks' : 'done',
       ),
     ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        Widget card(Widget child) =>
-            panel(child, padding: const EdgeInsets.all(14));
-        if (constraints.maxWidth < 480) {
-          return Column(
-            children: [
-              for (final (i, c) in cards.indexed) ...[
-                if (i > 0) const SizedBox(height: 10),
-                card(c),
-              ],
-            ],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, c) in cards.indexed) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(child: card(c)),
-              ],
-            ],
-          ),
-        );
-      },
+    // Always one row: the shell and Days breakpoints keep the summary at
+    // least 484px wide at every width the window allows (ui.md).
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, c) in cards.indexed) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(child: panel(c, padding: const EdgeInsets.all(14))),
+          ],
+        ],
+      ),
     );
   }
 

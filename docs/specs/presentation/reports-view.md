@@ -10,15 +10,15 @@ Page 1, labelled "Days" in navigation (class names unchanged). Wide (content ≥
 | ReportsView.recentDays | reports_view.dart:21 | activityDays ∪ taskDays ∪ {today, selected}, newest first, 10 max |
 | ReportsView.reports | reports_view.dart:30 | Wide/narrow layout |
 | ReportsView.recentPanel | reports_view.dart:78 | "Recent days" + datePicker (wraps), list of dayTile |
-| ReportsView.dayTile | reports_view.dart:114 | select(day) -> selectDay(day) (:112) |
-| ReportsView.dayDetail | reports_view.dart:146 | Header, DaySummary, copy actions, search, timeline panel, tasks panel, raw JSON |
+| ReportsView.dayTile | reports_view.dart:112 | tap -> `model.selectDay(day)` (:119) |
+| ReportsView.dayDetail | reports_view.dart:144 | Header, DaySummary, copy actions, search, timeline panel, tasks panel, raw JSON |
 | Copy with times / as bullets / JSON | dayDetail | copy(dailyText / dailyBullets / dailyJson); text and bullets disabled when the day is empty |
 | Search | dayDetail | update(filter = value) |
-| ReportsView.taskLine | reports_view.dart:269 | Read-only task line (check icon, struck text when done, carried chip) |
+| ReportsView.taskLine | reports_view.dart:271 | Read-only task line (check icon, struck text when done, carried chip) |
 | MonthHeatmap.build | month_heatmap.dart:29 | Header (tooltips 'Previous month' / 'Next month' -> shiftMonth(∓1); next disabled at the current month, previous at Jan 2000), weekday letters, `monthGrid(shownMonth)`, legend |
 | MonthHeatmap.dayCell | month_heatmap.dart:140 | Key `heat-<day>`; fill `levels[heatLevel(notesOn(day))]` (ink text on levels 0–2, surface on 3–4); attention dot; selected outline; today underline; whole cell (44–52px) is the InkWell -> selectDay(day); future days inert and faint; semantics label with date, notes, tasks |
 | MonthHeatmap.legend | month_heatmap.dart:234 | "Fewer notes ▢▢▢▢▢ More", "● Open or carried tasks" |
-| DaySummary.build / stat | day_summary.dart:18 | `activitiesForDay`, `noteSpan`, `durationLabel`, `progressOn(day)`; Row of three cards ≥480, else stacked |
+| DaySummary.build / stat | day_summary.dart:18 | `activitiesForDay`, `noteSpan`, `durationLabel`, `progressOn(day)`; always one IntrinsicHeight Row of three cards (the layout breakpoints keep the summary at least 484px wide at every width the window allows, so the stacked <480 branch was removed as unreachable) |
 
 ## 3. Data Flows
 - Copy: `ReportsView.dayDetail -> ActivityRepository.daily{Text,Bullets,Json}(selected) -> WorkspaceController.copy`
@@ -57,3 +57,5 @@ Page 1, labelled "Days" in navigation (class names unchanged). Wide (content ≥
 | 2026-12-02 | uncommitted | Rich pass: MonthHeatmap (new file) above Recent days (10), DaySummary cards (new file), day chips removed, selection via selectDay; wide breakpoint 900, narrow heatmap beside recent days | reports, recentPanel, dayTile, dayDetail, MonthHeatmap, DaySummary |
 | 2026-12-02 | uncommitted | Theme choice palette swap: reports_view, month_heatmap (`p.heat` replaces `levels`, text on level 3+ uses `onInk`, `legend(p)`), day_summary and day_detail use `FocusPalette`; selected day text `onInk`; ProgressRing/ProgressBar colours nullable; no behaviour change in light | reports, MonthHeatmap, DaySummary, dayTile |
 | 2026-12-02 | uncommitted | Search field bound to WorkspaceController.search, so the box keeps its text when Days is left and reopened (bug found while rendering the demo; test "Days search keeps its text and filter after leaving the page") | search field |
+| 2026-12-04 | uncommitted | Coverage pass: `select` wrapper inlined into dayTile (`model.selectDay`); DaySummary stacked branch removed (unreachable: the layout breakpoints keep it ≥ 484px at every width the window allows); tests "Days: picking an earlier day in the list shows that day" and "Days and Preferences fit at …x600" (test/scenarios_test.dart) | dayTile, DaySummary.build |
+| 2026-12-04 | uncommitted | Review fix round 1: line refs dayDetail :144, taskLine :271 (taskLine was already stale); width wording credits the layout breakpoints | dayDetail, taskLine, DaySummary.build |
