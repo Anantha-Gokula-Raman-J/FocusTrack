@@ -2,6 +2,13 @@
 
 # FocusTrack
 
+[![Latest release](https://img.shields.io/github/v/release/Anantha-Gokula-Raman-J/FocusTrack?label=release&color=E8A317)](https://github.com/Anantha-Gokula-Raman-J/FocusTrack/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2F7D32)](LICENSE)
+![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0B5CAD)
+![Flutter 3.47](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
+[![Line coverage 99.9%](https://img.shields.io/badge/coverage-99.9%25-brightgreen)](docs/COVERAGE.md)
+[![Tests 107 passing](https://img.shields.io/badge/tests-107%20passing-brightgreen)](docs/COVERAGE.md)
+
 **Plan your day, remember your work — one quick check-in at a time.**
 
 FocusTrack is a free, open-source Windows desktop app for planning your day and capturing what you actually worked on. It opens each morning on today's to-do list, carries unfinished tasks forward, prompts you at an interval you choose, and turns your notes into a daily summary you can copy into a stand-up update, work journal, or status report.
@@ -145,6 +152,33 @@ Run **Launch FocusTrack.cmd** from the repository after building. The app starts
 
 Dependencies and the build toolchain may need internet during setup. The application itself runs offline.
 
+## Tests
+
+**107 automated tests:** 94 unit and widget tests, plus 13 end-to-end journeys on the real Windows embedder. The unit and widget tests alone give **99.9 % line coverage** (2,102 of 2,105 lines), and 27 of 30 files are at 100 %. The [coverage report](docs/COVERAGE.md) lists every suite, the bugs the tests found, and why each of the 3 remaining lines can't be reached from a real scenario.
+
+The tests act like a user rather than poking at internals. Most run the real app over a temporary data folder and checks what is on screen and what is saved to disk. They cover:
+
+- planning a day: adding tasks with Enter or **Add**, ticking them off, and carrying unfinished tasks to the next day;
+- check-ins: the popup, task chips, **Log**, **Skip**, the checklist, and the tray;
+- **Days**: the heatmap, the week strip, picking any day, search, and all three copy formats;
+- **Preferences**: interval presets and custom intervals, start with Windows, the data folder, and the Light, Dark and System themes;
+- damaged and legacy files: backup recovery, Daymark migration, and a read-only data file with its retry;
+- every page at the 760×600 minimum window and at 125 % text, plus Tab focus outlines;
+- Windows quirks: a window minimized with Win+M, and the first launch of a new day.
+
+| Area | Coverage |
+| --- | ---: |
+| `lib/domain`, `lib/data`, `lib/application`, `lib/platform` | 100 % |
+| `lib/presentation` (Today, Days, Preferences, popup, checklist) | 100 % |
+| `lib/app` (bootstrap, theme) | 98.9 % |
+
+Not covered on purpose: `main()` (the process entry point, run by the end-to-end journeys), the real `%APPDATA%` lookup, and a `copyWith` override that Flutter requires but never calls.
+
+~~~powershell
+flutter test --coverage --no-pub --concurrency=1
+.\scripts\coverage.ps1 -Check
+~~~
+
 ## Development checks
 
 Before changing code, read [AGENTS.md](AGENTS.md) and the [specification index](docs/specs/index.md). The [architecture map](docs/specs/architecture.md) maps features to source and tests.
@@ -156,8 +190,6 @@ Before changing code, read [AGENTS.md](AGENTS.md) and the [specification index](
 .\scripts\verify.ps1 -Build   # plus a Windows Release build
 .\scripts\coverage.ps1        # line coverage report and targets
 ~~~
-
-The tests act like a user—typing, clicking, pressing keys, resizing the window, and making the data file read-only—and cover 99.9% of the app's lines (2,102 of 2,105). The three uncovered lines are the process entry point, the real `%APPDATA%` lookup, and a theme override Flutter requires but never calls; see [validation notes](docs/validation.md).
 
 Scripts find Flutter through PATH or FLUTTER_ROOT, or an explicit **-FlutterSdk** parameter. See [verification notes](docs/specs/verification.md) for the optional JIT analyzer fallback used in restricted environments.
 
